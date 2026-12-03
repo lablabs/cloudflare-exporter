@@ -207,22 +207,24 @@ type accountResp struct {
 	} `json:"workersInvocationsAdaptive"`
 }
 
+type coloGroup struct {
+	Dimensions struct {
+		Datetime string `json:"datetime"`
+		ColoCode string `json:"coloCode"`
+		Host     string `json:"clientRequestHTTPHost"`
+	} `json:"dimensions"`
+	Count uint64 `json:"count"`
+	Sum   struct {
+		EdgeResponseBytes uint64 `json:"edgeResponseBytes"`
+		Visits            uint64 `json:"visits"`
+	} `json:"sum"`
+	Avg struct {
+		SampleInterval float64 `json:"sampleInterval"`
+	} `json:"avg"`
+}
+
 type zoneRespColo struct {
-	ColoGroups []struct {
-		Dimensions struct {
-			Datetime string `json:"datetime"`
-			ColoCode string `json:"coloCode"`
-			Host     string `json:"clientRequestHTTPHost"`
-		} `json:"dimensions"`
-		Count uint64 `json:"count"`
-		Sum   struct {
-			EdgeResponseBytes uint64 `json:"edgeResponseBytes"`
-			Visits            uint64 `json:"visits"`
-		} `json:"sum"`
-		Avg struct {
-			SampleInterval float64 `json:"sampleInterval"`
-		} `json:"avg"`
-	} `json:"httpRequestsAdaptiveGroups"`
+	ColoGroups []coloGroup `json:"httpRequestsAdaptiveGroups"`
 
 	ZoneTag string `json:"zoneTag"`
 }

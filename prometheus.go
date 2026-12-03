@@ -872,13 +872,49 @@ func fetchZoneColocationAnalytics(zones []cfzones.Zone, wg *sync.WaitGroup) {
 		return
 	}
 	for _, z := range r.Viewer.Zones {
-		cg := z.ColoGroups
 		name, account := findZoneAccountName(zones, z.ZoneTag)
-		for _, c := range cg {
-			zoneColocationVisits.With(prometheus.Labels{"zone": name, "account": account, "colocation": c.Dimensions.ColoCode, "host": c.Dimensions.Host}).Set(float64(c.Sum.Visits))
-			zoneColocationEdgeResponseBytes.With(prometheus.Labels{"zone": name, "account": account, "colocation": c.Dimensions.ColoCode, "host": c.Dimensions.Host}).Set(float64(c.Sum.EdgeResponseBytes))
-			zoneColocationRequestsTotal.With(prometheus.Labels{"zone": name, "account": account, "colocation": c.Dimensions.ColoCode, "host": c.Dimensions.Host}).Set(float64(c.Count))
-		}
+		addColocationGroups(z.ColoGroups, name, account)
+	}
+}
+
+type colocationKey struct {
+	colo string
+	host string
+}
+
+type colocationTotals struct {
+	visits            uint64
+	edgeResponseBytes uint64
+	requests          uint64
+}
+
+// sumColocationGroups adds up the groups per colocation and host. The query
+// groups by datetime as well, so one colocation and host spans many groups.
+func sumColocationGroups(groups []coloGroup) map[colocationKey]colocationTotals {
+	totals := make(map[colocationKey]colocationTotals)
+	for _, g := range groups {
+		k := colocationKey{colo: g.Dimensions.ColoCode, host: g.Dimensions.Host}
+		t := totals[k]
+		t.visits += g.Sum.Visits
+		t.edgeResponseBytes += g.Sum.EdgeResponseBytes
+		t.requests += g.Count
+		totals[k] = t
+	}
+	return totals
+}
+
+func addColocationGroups(groups []coloGroup, name string, account string) {
+	// Drop the previous fetch, so colocations without traffic don't keep their last value.
+	label := prometheus.Labels{"zone": name, "account": account}
+	zoneColocationVisits.DeletePartialMatch(label)
+	zoneColocationEdgeResponseBytes.DeletePartialMatch(label)
+	zoneColocationRequestsTotal.DeletePartialMatch(label)
+
+	for k, t := range sumColocationGroups(groups) {
+		labels := prometheus.Labels{"zone": name, "account": account, "colocation": k.colo, "host": k.host}
+		zoneColocationVisits.With(labels).Set(float64(t.visits))
+		zoneColocationEdgeResponseBytes.With(labels).Set(float64(t.edgeResponseBytes))
+		zoneColocationRequestsTotal.With(labels).Set(float64(t.requests))
 	}
 }
 
