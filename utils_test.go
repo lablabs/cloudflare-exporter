@@ -170,3 +170,41 @@ func TestR2MetricsCollection(t *testing.T) {
 		t.Fatal("failure affected another account")
 	}
 }
+
+func TestAddColocationGroupsSumsPerColoAndHost(t *testing.T) {
+	var groups []coloGroup
+	if err := json.Unmarshal([]byte(`[
+		{"dimensions": {"datetime": "2026-01-01T00:00:01Z", "coloCode": "PRG", "clientRequestHTTPHost": "a.example.com"}, "count": 10, "sum": {"edgeResponseBytes": 100, "visits": 2}},
+		{"dimensions": {"datetime": "2026-01-01T00:00:02Z", "coloCode": "PRG", "clientRequestHTTPHost": "a.example.com"}, "count": 5, "sum": {"edgeResponseBytes": 50, "visits": 1}},
+		{"dimensions": {"datetime": "2026-01-01T00:00:01Z", "coloCode": "VIE", "clientRequestHTTPHost": "a.example.com"}, "count": 7, "sum": {"edgeResponseBytes": 70, "visits": 3}}
+	]`), &groups); err != nil {
+		t.Fatal(err)
+	}
+
+	const zone, account = "test-colo.example.com", "test-account"
+	stale := prometheus.Labels{"zone": zone, "account": account, "colocation": "FRA", "host": "a.example.com"}
+	zoneColocationRequestsTotal.With(stale).Set(1)
+
+	addColocationGroups(groups, zone, account)
+
+	get := func(colo string) float64 {
+		m := &dto.Metric{}
+		labels := prometheus.Labels{"zone": zone, "account": account, "colocation": colo, "host": "a.example.com"}
+		if err := zoneColocationRequestsTotal.With(labels).Write(m); err != nil {
+			t.Fatal(err)
+		}
+		return m.GetGauge().GetValue()
+	}
+	if got := get("PRG"); got != 15 {
+		t.Errorf("PRG requests = %v, want 15", got)
+	}
+	if got := get("VIE"); got != 7 {
+		t.Errorf("VIE requests = %v, want 7", got)
+	}
+	if zoneColocationRequestsTotal.Delete(stale) {
+		t.Error("stale FRA series was not removed")
+	}
+	zoneColocationVisits.DeletePartialMatch(prometheus.Labels{"zone": zone})
+	zoneColocationEdgeResponseBytes.DeletePartialMatch(prometheus.Labels{"zone": zone})
+	zoneColocationRequestsTotal.DeletePartialMatch(prometheus.Labels{"zone": zone})
+}
