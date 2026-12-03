@@ -3,6 +3,37 @@ entries:
   cloudflare-exporter:
   - annotations:
       artifacthub.io/changes: |
+        - kind: fixed
+          description: Use the Rulesets API instead of the retired Firewall Rules API (0.0.16 crashes with error 10020)
+        - kind: changed
+          description: Default image repository is now ghcr.io/lablabs/cloudflare-exporter, where CI publishes images
+        - kind: changed
+          description: "BREAKING: cloudflare_zone_* series hold the value for the last minute instead of a growing counter; use avg_over_time(x[5m]) / 60 instead of rate()"
+        - kind: changed
+          description: "BREAKING: zones are discovered through accounts; set CF_ACCOUNTS for tokens that cannot list accounts"
+    apiVersion: v2
+    appVersion: 0.4.0
+    created: "2026-12-03T13:18:40.299433473Z"
+    description: A Helm chart for cloudflare exporter
+    digest: 0b50d8233e617d3b10874620c91ba15fa938d9f711a3cb41ae607fa511d751cc
+    home: https://github.com/lablabs/cloudflare-exporter
+    icon: https://www.cloudflare.com/img/logo-web-badges/cf-logo-on-white-bg.svg
+    keywords:
+    - prometheus
+    - cloudflare
+    - monitoring
+    maintainers:
+    - name: martinhaus
+    - name: haad
+    name: cloudflare-exporter
+    sources:
+    - https://github.com/lablabs/cloudflare-exporter
+    type: application
+    urls:
+    - https://github.com/lablabs/cloudflare-exporter/releases/download/cloudflare-exporter-0.4.0/cloudflare-exporter-0.4.0.tgz
+    version: 0.4.0
+  - annotations:
+      artifacthub.io/changes: |
         - Initial helm chart changelog
     apiVersion: v2
     appVersion: 0.0.16
@@ -360,4 +391,4 @@ entries:
     urls:
     - https://github.com/lablabs/cloudflare-exporter/releases/download/cloudflare-exporter-0.0.3/cloudflare-exporter-0.0.3.tgz
     version: 0.0.3
-generated: "2025-12-14T09:59:10.047197008Z"
+generated: "2026-12-03T13:18:40.299512142Z"
