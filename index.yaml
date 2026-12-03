@@ -4,6 +4,33 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: fixed
+          description: cloudflare_zone_colocation_* undercounted since the switch to gauges; groups are now summed per colocation and host
+        - kind: added
+          description: R2 bandwidth and error metrics
+    apiVersion: v2
+    appVersion: 0.5.0
+    created: "2026-12-03T13:49:32.809875367Z"
+    description: A Helm chart for cloudflare exporter
+    digest: 66a1a9db46d80fdd883e986dc2d209a97c359801efa1e05bc1f4342cc38cb218
+    home: https://github.com/lablabs/cloudflare-exporter
+    icon: https://www.cloudflare.com/img/logo-web-badges/cf-logo-on-white-bg.svg
+    keywords:
+    - prometheus
+    - cloudflare
+    - monitoring
+    maintainers:
+    - name: martinhaus
+    - name: haad
+    name: cloudflare-exporter
+    sources:
+    - https://github.com/lablabs/cloudflare-exporter
+    type: application
+    urls:
+    - https://github.com/lablabs/cloudflare-exporter/releases/download/cloudflare-exporter-0.5.0/cloudflare-exporter-0.5.0.tgz
+    version: 0.5.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: fixed
           description: Use the Rulesets API instead of the retired Firewall Rules API (0.0.16 crashes with error 10020)
         - kind: changed
           description: Default image repository is now ghcr.io/lablabs/cloudflare-exporter, where CI publishes images
@@ -391,4 +418,4 @@ entries:
     urls:
     - https://github.com/lablabs/cloudflare-exporter/releases/download/cloudflare-exporter-0.0.3/cloudflare-exporter-0.0.3.tgz
     version: 0.0.3
-generated: "2026-12-03T13:18:40.299512142Z"
+generated: "2026-12-03T13:49:32.810074089Z"
